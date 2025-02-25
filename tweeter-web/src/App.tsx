@@ -10,14 +10,17 @@ import Login from "./components/authentication/login/Login";
 import Register from "./components/authentication/register/Register";
 import MainLayout from "./components/mainLayout/MainLayout";
 import Toaster from "./components/toaster/Toaster";
-import UserItemScroller from "./components/mainLayout/UserItemScroller";
-import StatusItemScroller from "./components/mainLayout/StatusItemScroller";
 import useUserInfo from "./components/userInfo/UserInfoHook";
 import { FolloweePresenter } from "./presenters/FolloweePresenter";
 import { UserItemView } from "./presenters/UserItemPresenter";
 import { FollowerPresenter } from "./presenters/FollowerPresenter";
 import { FeedPresenter } from "./presenters/FeedPresenter";
 import { StatusItemView } from "./presenters/StatusItemPresenter";
+import ItemScroller from "./components/mainLayout/ItemScroller";
+import { Status, User } from "tweeter-shared";
+import StatusItem from "./components/statusItem/StatusItem";
+import UserItem from "./components/userItem/UserItem";
+import { StoryPresenter } from "./presenters/StoryPresenter";
 
 const App = () => {
   const { currentUser, authToken } = useUserInfo();
@@ -48,44 +51,56 @@ const AuthenticatedRoutes = () => {
         <Route
           path="feed"
           element={
-            <StatusItemScroller
+            <ItemScroller
               key={1}
               presenterGenerator={(view: StatusItemView) =>
                 new FeedPresenter(view)
               }
+              itemComponentGenerator={(value: Status) => (
+                <StatusItem status={value} />
+              )}
             />
           }
         />
         <Route
           path="story"
           element={
-            <StatusItemScroller
+            <ItemScroller
               key={2}
               presenterGenerator={(view: StatusItemView) =>
-                new FeedPresenter(view)
+                new StoryPresenter(view)
               }
+              itemComponentGenerator={(value: Status) => (
+                <StatusItem status={value} />
+              )}
             />
           }
         />
         <Route
           path="followees"
           element={
-            <UserItemScroller
-              key={1}
+            <ItemScroller
+              key={3}
               presenterGenerator={(view: UserItemView) =>
                 new FolloweePresenter(view)
               }
+              itemComponentGenerator={(value: User) => (
+                <UserItem value={value} />
+              )}
             />
           }
         />
         <Route
           path="followers"
           element={
-            <UserItemScroller
-              key={2}
+            <ItemScroller
+              key={4}
               presenterGenerator={(view: UserItemView) =>
                 new FollowerPresenter(view)
               }
+              itemComponentGenerator={(value: User) => (
+                <UserItem value={value} />
+              )}
             />
           }
         />
