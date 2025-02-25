@@ -1,21 +1,18 @@
 import { AuthToken, Status, User } from "tweeter-shared";
 import { StatusService } from "../model/service/StatusService";
+import { MessageView, Presenter } from "./Presenter";
 
-export interface PostStatusView {
+export interface PostStatusView extends MessageView {
   setPost: (post: string) => void;
-  displayInfoMessage: (message: string, duration: number) => void;
-  displayErrorMessage: (message: string) => void;
-  clearLastInfoMessage: () => void;
 }
 
-export class PostStatusPresenter {
-  private view: PostStatusView;
+export class PostStatusPresenter extends Presenter<PostStatusView> {
   private statusService: StatusService;
 
   private _isLoading: boolean = false;
 
   public constructor(view: PostStatusView) {
-    this.view = view;
+    super(view);
     this.statusService = new StatusService();
   }
 
@@ -24,24 +21,24 @@ export class PostStatusPresenter {
     currentUser: User,
     post: string
   ) {
-    try {
-      this._isLoading = true;
-      this.view.displayInfoMessage("Posting status...", 0);
+    this.doFailureReportingOperation(
+      async () => {
+        this._isLoading = true;
+        this.view.displayInfoMessage("Posting status...", 0);
 
-      const status = new Status(post, currentUser, Date.now());
+        const status = new Status(post, currentUser, Date.now());
 
-      await this.statusService.postStatus(authToken, status);
+        await this.statusService.postStatus(authToken, status);
 
-      this.view.setPost("");
-      this.view.displayInfoMessage("Status posted!", 2000);
-    } catch (error) {
-      this.view.displayErrorMessage(
-        `Failed to post the status because of exception: ${error}`
-      );
-    } finally {
-      this.view.clearLastInfoMessage();
-      this._isLoading = false;
-    }
+        this.view.setPost("");
+        this.view.displayInfoMessage("Status posted!", 2000);
+      },
+      "post the status",
+      () => {
+        this.view.clearLastInfoMessage();
+        this._isLoading = false;
+      }
+    );
   }
 
   public clearPost(event: React.MouseEvent) {

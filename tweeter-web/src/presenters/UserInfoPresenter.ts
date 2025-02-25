@@ -1,14 +1,8 @@
 import { AuthToken, User } from "tweeter-shared";
 import { UserService } from "../model/service/UserService";
+import { MessageView, Presenter } from "./Presenter";
 
-export interface UserInfoView {
-  displayInfoMessage: (message: string, duration: number) => void;
-  displayErrorMessage: (message: string) => void;
-  clearLastInfoMessage: () => void;
-}
-
-export class UserInfoPresenter {
-  private view: UserInfoView;
+export class UserInfoPresenter extends Presenter<MessageView> {
   private userService: UserService;
 
   private _isLoading: boolean = false;
@@ -16,8 +10,8 @@ export class UserInfoPresenter {
   private _followeeCount: number = -1;
   private _followerCount: number = -1;
 
-  public constructor(view: UserInfoView) {
-    this.view = view;
+  public constructor(view: MessageView) {
+    super(view);
     this.userService = new UserService();
   }
 
@@ -26,7 +20,7 @@ export class UserInfoPresenter {
     currentUser: User,
     displayedUser: User
   ) {
-    try {
+    this.doFailureReportingOperation(async () => {
       if (currentUser === displayedUser) {
         this._isFollower = false;
       } else {
@@ -36,89 +30,80 @@ export class UserInfoPresenter {
           displayedUser!
         );
       }
-    } catch (error) {
-      this.view.displayErrorMessage(
-        `Failed to determine follower status because of exception: ${error}`
-      );
-    }
+    }, "determine follower status");
   }
 
   public async setNumbFollowees(authToken: AuthToken, displayedUser: User) {
-    try {
+    this.doFailureReportingOperation(async () => {
       this._followeeCount = await this.userService.getFolloweeCount(
         authToken,
         displayedUser
       );
-    } catch (error) {
-      this.view.displayErrorMessage(
-        `Failed to get followees count because of exception: ${error}`
-      );
-    }
+    }, "get followees count");
   }
 
   public async setNumbFollowers(authToken: AuthToken, displayedUser: User) {
-    try {
+    this.doFailureReportingOperation(async () => {
       this._followerCount = await this.userService.getFollowerCount(
         authToken,
         displayedUser
       );
-    } catch (error) {
-      this.view.displayErrorMessage(
-        `Failed to get followers count because of exception: ${error}`
-      );
-    }
+    }, "get followers count");
   }
 
   public async followDisplayedUser(
     authToken: AuthToken,
     displayedUser: User
   ): Promise<void> {
-    try {
-      this._isLoading = true;
-      this.view.displayInfoMessage(`Following ${displayedUser!.name}...`, 0);
+    this.doFailureReportingOperation(
+      async () => {
+        this._isLoading = true;
+        this.view.displayInfoMessage(`Following ${displayedUser!.name}...`, 0);
 
-      const [followerCount, followeeCount] = await this.userService.follow(
-        authToken!,
-        displayedUser!
-      );
+        const [followerCount, followeeCount] = await this.userService.follow(
+          authToken!,
+          displayedUser!
+        );
 
-      this._isFollower = true;
-      this._followerCount = followerCount;
-      this._followeeCount = followeeCount;
-    } catch (error) {
-      this.view.displayErrorMessage(
-        `Failed to follow user because of exception: ${error}`
-      );
-    } finally {
-      this.view.clearLastInfoMessage();
-      this._isLoading = false;
-    }
+        this._isFollower = true;
+        this._followerCount = followerCount;
+        this._followeeCount = followeeCount;
+      },
+      "follow user",
+      () => {
+        this.view.clearLastInfoMessage();
+        this._isLoading = false;
+      }
+    );
   }
 
   public async unfollowDisplayedUser(
     authToken: AuthToken,
     displayedUser: User
   ): Promise<void> {
-    try {
-      this._isLoading = true;
-      this.view.displayInfoMessage(`Unfollowing ${displayedUser!.name}...`, 0);
+    this.doFailureReportingOperation(
+      async () => {
+        this._isLoading = true;
+        this.view.displayInfoMessage(
+          `Unfollowing ${displayedUser!.name}...`,
+          0
+        );
 
-      const [followerCount, followeeCount] = await this.userService.unfollow(
-        authToken!,
-        displayedUser!
-      );
+        const [followerCount, followeeCount] = await this.userService.unfollow(
+          authToken!,
+          displayedUser!
+        );
 
-      this._isFollower = false;
-      this._followerCount = followerCount;
-      this._followeeCount = followeeCount;
-    } catch (error) {
-      this.view.displayErrorMessage(
-        `Failed to unfollow user because of exception: ${error}`
-      );
-    } finally {
-      this.view.clearLastInfoMessage();
-      this._isLoading = false;
-    }
+        this._isFollower = false;
+        this._followerCount = followerCount;
+        this._followeeCount = followeeCount;
+      },
+      "unfollow user",
+      () => {
+        this.view.clearLastInfoMessage();
+        this._isLoading = false;
+      }
+    );
   }
 
   public get isLoading(): boolean {
