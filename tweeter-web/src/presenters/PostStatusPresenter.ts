@@ -7,13 +7,13 @@ export interface PostStatusView extends MessageView {
 }
 
 export class PostStatusPresenter extends Presenter<PostStatusView> {
-  private statusService: StatusService;
+  private _statusService: StatusService;
 
   private _isLoading: boolean = false;
 
   public constructor(view: PostStatusView) {
     super(view);
-    this.statusService = new StatusService();
+    this._statusService = new StatusService();
   }
 
   public async submitPost(
@@ -32,6 +32,7 @@ export class PostStatusPresenter extends Presenter<PostStatusView> {
 
         this.view.setPost("");
         this.view.displayInfoMessage("Status posted!", 2000);
+        this.view.clearLastInfoMessage();
       },
       "post the status",
       () => {
@@ -52,5 +53,9 @@ export class PostStatusPresenter extends Presenter<PostStatusView> {
 
   protected set isLoading(value: boolean) {
     this._isLoading = value;
+  }
+
+  public get statusService(): StatusService {
+    return this._statusService;
   }
 }

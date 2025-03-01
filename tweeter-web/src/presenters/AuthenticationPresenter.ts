@@ -3,6 +3,7 @@ import { Presenter, View } from "./Presenter";
 import { UserService } from "../model/service/UserService";
 
 export interface AuthenticationView extends View {
+  setIsLoading: (isLoading: boolean) => void;
   navigate: (path: string) => void;
   updateUserInfo: (
     user: User,
@@ -14,7 +15,6 @@ export interface AuthenticationView extends View {
 
 export class AuthenticationPresenter extends Presenter<AuthenticationView> {
   private _service: UserService;
-  private _isLoading: boolean = false;
 
   public constructor(view: AuthenticationView) {
     super(view);
@@ -29,7 +29,7 @@ export class AuthenticationPresenter extends Presenter<AuthenticationView> {
   ) {
     this.doFailureReportingOperation(
       async () => {
-        this.isLoading = true;
+        this.view.setIsLoading(true);
         const [user, authToken] = await operation();
 
         this.view.updateUserInfo(user, user, authToken, rememberMe);
@@ -42,17 +42,9 @@ export class AuthenticationPresenter extends Presenter<AuthenticationView> {
       },
       operationDescription,
       () => {
-        this.isLoading = false;
+        this.view.setIsLoading(false);
       }
     );
-  }
-
-  public get isLoading(): boolean {
-    return this._isLoading;
-  }
-
-  protected set isLoading(value: boolean) {
-    this._isLoading = value;
   }
 
   protected get service(): UserService {

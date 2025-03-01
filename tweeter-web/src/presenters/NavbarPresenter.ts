@@ -7,11 +7,11 @@ export interface NavbarView extends MessageView {
 }
 
 export class NavbarPresenter extends Presenter<NavbarView> {
-  private userService: UserService;
+  private _userService: UserService;
 
   public constructor(view: NavbarView) {
     super(view);
-    this.userService = new UserService();
+    this._userService = new UserService();
   }
 
   public async logOut(authToken: AuthToken) {
@@ -23,5 +23,9 @@ export class NavbarPresenter extends Presenter<NavbarView> {
       this.view.clearLastInfoMessage();
       this.view.clearUserInfo();
     }, "log user out");
+  }
+
+  public get userService() {
+    return this._userService;
   }
 }
