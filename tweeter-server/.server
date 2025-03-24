@@ -1,0 +1,19 @@
+BUCKET='cs340-winter-2025'
+LAMBDA_ROLE='arn:aws:iam::695728204996:role/ServerlessHostingFullAccess'
+EDIT_LAMBDALIST='
+tweeterGetFollowees | lambda/follow/GetFolloweesLambda.handler
+tweeterGetFollowers | lambda/follow/GetFollowersLambda.handler
+tweeterGetFeeds | lambda/status/GetFeedsLambda.handler
+tweeterGetStories | lambda/status/GetStoriesLambda.handler
+tweeterPostStatus | lambda/status/PostStatusLambda.handler
+tweeterGetFolloweeCount | lambda/user/GetFolloweeCount.handler
+tweeterGetFollowerCount | lambda/user/GetFollowerCount.handler
+tweeterGetIsFollowerStatus | lambda/user/GetIsFollowerStatus.handler
+tweeterGetUser | lambda/user/GetUser.handler
+tweeterFollow | lambda/user/PutFollow.handler
+tweeterUnfollow | lambda/user/PutUnfollow.handler
+tweeterLogin | lambda/user/PostLogin.handler
+tweeterLogout | lambda/user/PostLogout.handler
+tweeterRegister | lambda/user/PostRegister.handler
+'
+LAMBDALAYER_ARN='arn:aws:lambda:us-east-1:695728204996:layer:cs340-Tweeter-Dependencies:8'
