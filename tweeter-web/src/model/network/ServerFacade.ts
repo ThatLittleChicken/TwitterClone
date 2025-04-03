@@ -184,7 +184,7 @@ export class ServerFacade {
 
     if (response.success) {
       if (followCount == null) {
-        throw new Error(`${datatype} count not found`);
+        return 0;
       } else {
         return followCount;
       }

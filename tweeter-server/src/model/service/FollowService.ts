@@ -1,14 +1,29 @@
-import { FakeData, User, UserDto } from "tweeter-shared";
+import { UserDto } from "tweeter-shared";
+import { FollowDao } from "../dao/FollowDao";
+import { Service } from "./Service";
 
-export class FollowService {
+export class FollowService extends Service {
+  private readonly followDao: FollowDao;
+
+  constructor() {
+    super();
+    this.followDao = this.daoFactory.followDao;
+  }
+
   public async loadMoreFollowers(
     token: string,
     userAlias: string,
     pageSize: number,
     lastItem: UserDto | null
   ): Promise<[UserDto[], boolean]> {
-    // TODO: Replace with the result of calling server
-    return this.getFakeData(lastItem, pageSize, userAlias);
+    await this.validateToken(token);
+    const lastFollowerAlias = lastItem?.alias || null;
+    const followers = await this.followDao.getPageOfFollowers(
+      userAlias,
+      pageSize,
+      lastItem
+    );
+    return followers;
   }
 
   public async loadMoreFollowees(
@@ -17,21 +32,13 @@ export class FollowService {
     pageSize: number,
     lastItem: UserDto | null
   ): Promise<[UserDto[], boolean]> {
-    // TODO: Replace with the result of calling server
-    return this.getFakeData(lastItem, pageSize, userAlias);
-  }
-
-  private async getFakeData(
-    lastItem: UserDto | null,
-    pageSize: number,
-    userAlias: string
-  ): Promise<[UserDto[], boolean]> {
-    const [items, hasMore] = FakeData.instance.getPageOfUsers(
-      User.fromDto(lastItem),
+    await this.validateToken(token);
+    const lastFolloweeAlias = lastItem?.alias || null;
+    const followees = await this.followDao.getPageOfFollowees(
+      userAlias,
       pageSize,
-      userAlias
+      lastItem
     );
-    const dtos = items.map((user) => user.dto);
-    return [dtos, hasMore];
+    return followees;
   }
 }

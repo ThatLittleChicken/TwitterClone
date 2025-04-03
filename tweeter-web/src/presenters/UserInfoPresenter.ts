@@ -2,15 +2,18 @@ import { AuthToken, User } from "tweeter-shared";
 import { UserService } from "../model/service/UserService";
 import { MessageView, Presenter } from "./Presenter";
 
-export class UserInfoPresenter extends Presenter<MessageView> {
+interface UserInfoView extends MessageView {
+  setFolloweeCount: (count: number) => void;
+  setFollowerCount: (count: number) => void;
+  setIsFollower: (isFollower: boolean) => void;
+}
+
+export class UserInfoPresenter extends Presenter<UserInfoView> {
   private userService: UserService;
 
   private _isLoading: boolean = false;
-  private _isFollower: boolean = false;
-  private _followeeCount: number = -1;
-  private _followerCount: number = -1;
 
-  public constructor(view: MessageView) {
+  public constructor(view: UserInfoView) {
     super(view);
     this.userService = new UserService();
   }
@@ -22,32 +25,35 @@ export class UserInfoPresenter extends Presenter<MessageView> {
   ) {
     this.doFailureReportingOperation(async () => {
       if (currentUser === displayedUser) {
-        this._isFollower = false;
+        this.view.setIsFollower(false);
       } else {
-        this._isFollower = await this.userService.getIsFollowerStatus(
+        const isFollower = await this.userService.getIsFollowerStatus(
           authToken!,
           currentUser!,
           displayedUser!
         );
+        this.view.setIsFollower(isFollower);
       }
     }, "determine follower status");
   }
 
   public async setNumbFollowees(authToken: AuthToken, displayedUser: User) {
     this.doFailureReportingOperation(async () => {
-      this._followeeCount = await this.userService.getFolloweeCount(
+      const followeeCount = await this.userService.getFolloweeCount(
         authToken,
         displayedUser
       );
+      this.view.setFolloweeCount(followeeCount);
     }, "get followees count");
   }
 
   public async setNumbFollowers(authToken: AuthToken, displayedUser: User) {
     this.doFailureReportingOperation(async () => {
-      this._followerCount = await this.userService.getFollowerCount(
+      const followerCount = await this.userService.getFollowerCount(
         authToken,
         displayedUser
       );
+      this.view.setFollowerCount(followerCount);
     }, "get followers count");
   }
 
@@ -65,9 +71,9 @@ export class UserInfoPresenter extends Presenter<MessageView> {
           displayedUser!
         );
 
-        this._isFollower = true;
-        this._followerCount = followerCount;
-        this._followeeCount = followeeCount;
+        this.view.setIsFollower(true);
+        this.view.setFollowerCount(followerCount);
+        this.view.setFolloweeCount(followeeCount);
       },
       "follow user",
       () => {
@@ -94,9 +100,9 @@ export class UserInfoPresenter extends Presenter<MessageView> {
           displayedUser!
         );
 
-        this._isFollower = false;
-        this._followerCount = followerCount;
-        this._followeeCount = followeeCount;
+        this.view.setIsFollower(false);
+        this.view.setFollowerCount(followerCount);
+        this.view.setFolloweeCount(followeeCount);
       },
       "unfollow user",
       () => {
@@ -112,29 +118,5 @@ export class UserInfoPresenter extends Presenter<MessageView> {
 
   protected set isLoading(value: boolean) {
     this._isLoading = value;
-  }
-
-  public get isFollower(): boolean {
-    return this._isFollower;
-  }
-
-  protected set isFollower(value: boolean) {
-    this._isFollower = value;
-  }
-
-  public get followeeCount(): number {
-    return this._followeeCount;
-  }
-
-  protected set followeeCount(value: number) {
-    this._followeeCount = value;
-  }
-
-  public get followerCount(): number {
-    return this._followerCount;
-  }
-
-  protected set followerCount(value: number) {
-    this._followerCount = value;
   }
 }
