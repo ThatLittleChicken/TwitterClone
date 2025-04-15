@@ -32,7 +32,6 @@ export class PostStatusPresenter extends Presenter<PostStatusView> {
 
         this.view.setPost("");
         this.view.displayInfoMessage("Status posted!", 2000);
-        this.view.clearLastInfoMessage();
       },
       "post the status",
       () => {

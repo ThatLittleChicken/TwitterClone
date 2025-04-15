@@ -15,5 +15,7 @@ tweeterUnfollow | lambda/user/PutUnfollow.handler
 tweeterLogin | lambda/user/PostLogin.handler
 tweeterLogout | lambda/user/PostLogout.handler
 tweeterRegister | lambda/user/PostRegister.handler
+tweeterUpdateFeeds | lambda/status/UpdateFeedsLambda.handler
+tweeterPostUpdateFeedMessages | lambda/status/PostUpdateFeedMessagesLambda.handler
 '
 LAMBDALAYER_ARN='arn:aws:lambda:us-east-1:695728204996:layer:cs340-Tweeter-Dependencies:10'

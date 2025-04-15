@@ -16,11 +16,15 @@
     "dependencies": {
         "@aws-sdk/client-dynamodb": "^3.777.0",
         "@aws-sdk/client-s3": "^3.779.0",
+        "@aws-sdk/client-sqs": "^3.787.0",
         "@aws-sdk/lib-dynamodb": "^3.778.0",
         "@types/bcryptjs": "^2.4.6",
         "bcryptjs": "^3.0.2",
         "date-fns": "^3.3.1",
         "tweeter-shared": "file:../tweeter-shared",
         "uuid": "^9.0.1"
+    },
+    "devDependencies": {
+        "@types/aws-sdk": "^0.0.42"
     }
 }

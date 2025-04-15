@@ -1,4 +1,4 @@
-import { StatusDto } from "tweeter-shared";
+import { StatusDto, UserDto } from "tweeter-shared";
 import { FeedDao } from "../dao/FeedDao";
 import { StoryDao } from "../dao/StoryDao";
 import { FollowDao } from "../dao/FollowDao";
@@ -7,13 +7,11 @@ import { Service } from "./Service";
 export class StatusService extends Service {
   private readonly feedDao: FeedDao;
   private readonly storyDao: StoryDao;
-  private readonly followDao: FollowDao;
 
   constructor() {
     super();
     this.feedDao = this.daoFactory.feedDao;
     this.storyDao = this.daoFactory.storyDao;
-    this.followDao = this.daoFactory.followDao;
   }
 
   public async loadMoreFeedItems(
@@ -38,10 +36,20 @@ export class StatusService extends Service {
     return await this.storyDao.getPageOfStory(userAlias, pageSize, lastItem);
   }
 
-  public async postStatus(token: string, newStatus: StatusDto): Promise<void> {
+  public async postStatusToStory(
+    token: string,
+    newStatus: StatusDto
+  ): Promise<void> {
     await this.validateToken(token);
     await this.storyDao.postStatus(newStatus);
-    const followers = await this.followDao.getFollowers(newStatus.user.alias);
+  }
+
+  public async postStatusToFeeds(
+    token: string,
+    newStatus: StatusDto,
+    followers: string[]
+  ): Promise<void> {
+    await this.validateToken(token);
     await this.feedDao.postStatus(newStatus, followers);
   }
 }
